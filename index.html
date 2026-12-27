@@ -699,7 +699,8 @@
     }
   }
   document.getElementById('btn-start').onclick=function(){
-    if(!selectedId){ toast('Pick a subject first'); return; }
+    if(!selectedId && state.subjects.length){ selectedId=state.subjects[0].id; renderChips(); }
+    if(!selectedId){ toast('Pehle subject add kar'); return; }
     if(state.mode==='countdown' && !(state.cdMin>0)){ toast('Countdown ke liye time chuno'); setMode('countdown'); return; }
     try{ if(window.Notification && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
     if(!audioReady){ audioReady=true; }
