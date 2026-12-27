@@ -1,6 +1,6 @@
 # Study Tracker
 
-<img src="icon.png" width="96" height="96" alt="Study Tracker icon">
+<img src="icon.png" width="96" height="96" alt="Study Tracker logo - a mint and cyan hourglass on a deep violet badge">
 
 A small offline study app in one HTML file. Open it, pick a subject, start the timer, and it keeps track of chapters, revisions, test marks and how consistent you have been. Everything is saved in your browser.
 
@@ -42,12 +42,13 @@ All data lives in your browser's `localStorage` on the device you use. Nothing i
 
 ## Android app
 
-Installable build: **[study-tracker-1.5.0.apk](https://github.com/ayparth24/study-tracker/releases/download/v1.5.0/study-tracker-1.5.0.apk)** (release page: [v1.5.0](https://github.com/ayparth24/study-tracker/releases/tag/v1.5.0)).
+Installable build: **[study-tracker-1.6.0.apk](https://github.com/ayparth24/study-tracker/releases/download/v1.6.0/study-tracker-1.6.0.apk)** (release page: [v1.6.0](https://github.com/ayparth24/study-tracker/releases/tag/v1.6.0)).
 
 The app is this same page wrapped with Capacitor, so it runs offline and keeps your data in the app's own local storage.
 
+- **Logo** - an hourglass mark (mint to cyan sand on a deep violet badge), used as the launcher icon, the favicon and the release image. Artwork lives at the repo root: `logo-1024.png` (master), `icon.png` (512px launcher icon, also the source the build resizes for every Android density), `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png` and `social-1200x630.png` (release and link-preview image).
 - **Signed with the project's permanent release key** (`studytracker`), so each new build installs straight over the previous one and keeps your data.
-- The 1.0.0 build was debug-signed, which Android treats as a different app. If you installed that one, uninstall it once before installing 1.5.0 - the two signatures cannot replace each other.
+- The 1.0.0 build was debug-signed, which Android treats as a different app. If you installed that one, uninstall it once before installing 1.6.0 - the two signatures cannot replace each other.
 - **Update check inside the app**: on launch it asks GitHub for the latest release and, if a newer version exists, shows a small banner with a download link. It stays silent when you are offline or already current, and dismissing it hides it for that version.
 - Every push to `main` rebuilds and re-signs it: `.github/workflows/android.yml` copies `index.html` to `www/`, runs `npm install`, `npx cap add android`, `./gradlew assembleRelease`, decrypts `android-keystore.p12.enc` with the `KEYSTORE_PASSWORD` repository secret, signs the APK with `apksigner`, and re-attaches it to the release. Bump `APP_VERSION`/`RELEASE_TAG` in the workflow, the `versionName` sed step, `package.json` and the `APP_VERSION` constant in `index.html` together when releasing a new version.
 

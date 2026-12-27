@@ -1,6 +1,6 @@
 {
   "name": "study-tracker",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Study Tracker - offline study app, packaged for Android with Capacitor",
   "scripts": {
