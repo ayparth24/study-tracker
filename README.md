@@ -46,7 +46,7 @@ Installable build: **[study-tracker-1.6.0.apk](https://github.com/ayparth24/stud
 
 The app is this same page wrapped with Capacitor, so it runs offline and keeps your data in the app's own local storage.
 
-- **Logo** - an hourglass mark (mint to cyan sand on a deep violet badge), used as the launcher icon, the favicon and the release image. Artwork lives at the repo root: `logo-1024.png` (master), `icon.png` (512px launcher icon, also the source the build resizes for every Android density), `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png` and `social-1200x630.png` (release and link-preview image).
+- **Logo** - an hourglass mark (mint to cyan sand on a deep violet badge), used as the launcher icon, the favicon and the release image. Artwork lives at the repo root: `logo-1024.png` (master), `icon.png` (512px app icon, used by the README and the store listing), `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png` and `social-1200x630.png` (release and link-preview image). `android-launcher-96.png` / `android-launcher-192.png` and their `-round` versions are the Android launcher icons the build copies into every mipmap density.
 - **Signed with the project's permanent release key** (`studytracker`), so each new build installs straight over the previous one and keeps your data.
 - The 1.0.0 build was debug-signed, which Android treats as a different app. If you installed that one, uninstall it once before installing 1.6.0 - the two signatures cannot replace each other.
 - **Update check inside the app**: on launch it asks GitHub for the latest release and, if a newer version exists, shows a small banner with a download link. It stays silent when you are offline or already current, and dismissing it hides it for that version.
