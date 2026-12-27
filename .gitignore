@@ -1,0 +1,21 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Local exports of tracker data (personal, do not commit)
+study-tracker-backup-*.json
+backup-*.json
+
+# Node (only if you add tooling later)
+node_modules/
