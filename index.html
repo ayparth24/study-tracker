@@ -620,7 +620,8 @@
       }
     } else {
       clearTimeout(awayTimer);
-      if(distracted && hiddenAt && state.current && !state.current.paused && (Date.now()-hiddenAt)>=4000){
+      var away = hiddenAt ? (Date.now()-hiddenAt) : 0;
+      if(distracted && away>=20000 && state.current && !state.current.paused){
         bumpDistract(); showAngry(distractCount()); renderTimer();
       }
       distracted=false; hiddenAt=null;
@@ -677,7 +678,9 @@
       if(sessionElapsed(c)>=c.targetMs){
         var done=Math.round(c.targetMs/60000), sid=c.subjectId;
         if(done>=1) state.sessions.push({id:uid(),subjectId:sid,date:dayKey(),minutes:done,ts:Date.now()});
-        state.current=null; save(); stopTick(); selectedId=sid; renderAll(); hideFocus(); lnClear();
+        state.current=null; distracted=false; hiddenAt=null; clearTimeout(awayTimer);
+        document.getElementById('angry').classList.remove('show');
+        save(); stopTick(); selectedId=sid; renderAll(); hideFocus();
         tone([880,660,880]); buzz([220,120,220]); pushNote('Countdown poora','Aaj ka session save ho gaya.');
         toast('Countdown poora · '+done+' min saved'); return;
       }
@@ -706,8 +709,7 @@
     if(!audioReady){ audioReady=true; }
     state.current={subjectId:selectedId,accum:0,since:Date.now(),paused:false,phase:'work',breakEnd:0,
       mode:state.mode, targetMs: state.mode==='countdown'? state.cdMin*60000 : 0};
-    save(); startTick(); renderTimer(); showFocus(); lnAsk(); syncNotif(true);
-    if(state.mode==='countdown') lnEndAt(state.cdMin*60000, 'Countdown poora', 'Session save ho gaya - '+fmtMin(state.cdMin));
+    save(); startTick(); renderTimer(); showFocus();
   };
   document.getElementById('btn-pause').onclick=function(){
     var c=state.current; if(!c) return;
@@ -720,50 +722,12 @@
     var el = c.phase==='break' ? 0 : (c.accum + (c.paused?0:(Date.now()-c.since)));
     var minutes=Math.round(el/60000), sid=c.subjectId;
     if(minutes>=1) state.sessions.push({id:uid(),subjectId:sid,date:dayKey(),minutes:minutes,ts:Date.now()});
-    state.current=null; save(); stopTick(); selectedId=sid; renderAll(); hideFocus(); lnClear();
+    state.current=null; distracted=false; hiddenAt=null; clearTimeout(awayTimer);
+    document.getElementById('angry').classList.remove('show');
+    save(); stopTick(); selectedId=sid; renderAll(); hideFocus();
     if(minutes>=1) burst();
     toast(minutes>=1?('Saved · '+minutes+' min'):'Too short to save');
   };
-  /* ---------- notification for the running timer ---------- */
-  function lnPlugin(){
-    try{ if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications) return Capacitor.Plugins.LocalNotifications; }catch(e){}
-    return null;
-  }
-  function lnAsk(){
-    var LN=lnPlugin(); if(!LN) return;
-    try{ if(LN.requestPermissions) LN.requestPermissions().catch(function(){}); }catch(e){}
-  }
-  function lnTimer(title,body){
-    var LN=lnPlugin(); if(!LN) return;
-    try{
-      LN.schedule({notifications:[{id:101,title:title,body:body,ongoing:true,autoCancel:false,
-        schedule:{at:new Date(Date.now()+400)}}]}).catch(function(){});
-    }catch(e){}
-  }
-  function lnClear(){
-    var LN=lnPlugin(); if(!LN) return;
-    try{ LN.cancel({notifications:[{id:101},{id:102}]}).catch(function(){}); }catch(e){}
-  }
-  function lnEndAt(ms,title,body){
-    var LN=lnPlugin(); if(!LN) return;
-    try{
-      LN.schedule({notifications:[{id:102,title:title,body:body,
-        schedule:{at:new Date(Date.now()+Math.max(1000,ms))}}]}).catch(function(){});
-    }catch(e){}
-  }
-  var lastNotif=0;
-  function syncNotif(force){
-    var c=state.current;
-    if(!c){ if(force||lastNotif){ lnClear(); lastNotif=0; } return; }
-    if(Date.now()-(lastNotif||0)<30000 && !force) return;
-    lastNotif=Date.now();
-    var el=sessionElapsed(c);
-    var sub=currentSubject()?currentSubject().name:'Study';
-    if(c.phase==='break'){ lnTimer(sub+' · break','Break chal raha hai · '+fmtClock(el)+' baaki'); }
-    else if(isCountdown(c)){ lnTimer(sub+' · countdown', fmtClock(Math.max(0,c.targetMs-el))+' baaki'); }
-    else { lnTimer(sub+' · timer','Chal raha hai · '+fmtClock(el)); }
-  }
-
   /* ---------- focused running screen ---------- */
   function showFocus(){ document.getElementById('focus').hidden=false; renderFocus(); }
   function hideFocus(){ document.getElementById('focus').hidden=true; }
@@ -784,7 +748,7 @@
     var c=state.current; if(!c) return;
     if(c.paused){ c.since=Date.now(); c.paused=false; startTick(); }
     else { if(c.phase==='work') c.accum+=Date.now()-c.since; c.paused=true; stopTick(); }
-    save(); renderTimer(); renderFocus(); syncNotif(true);
+    save(); renderTimer(); renderFocus();
   };
   document.getElementById('focus-break').onclick=function(){
     var c=state.current; if(!c) return;
@@ -796,7 +760,7 @@
       c.phase='break'; c.breakEnd=Date.now()+5*60000; c.paused=false; c.since=Date.now();
       startTick(); toast('Break · 5 min');
     }
-    save(); renderTimer(); renderFocus(); syncNotif(true);
+    save(); renderTimer(); renderFocus();
   };
   document.getElementById('focus-stop').onclick=function(){ document.getElementById('btn-stop').click(); };
 
@@ -852,7 +816,7 @@
     if(state.current && state.pomo.on && state.current.phase!=='work'){ state.current.phase='work'; state.current.accum=0; state.current.since=Date.now(); }
     renderTimer(); toast(state.pomo.on?'Pomodoro on · 25 min padhai, 5 min break':'Pomodoro off');
   };
-  function startTick(){ stopTick(); tick=setInterval(function(){ pomoTick(); renderTimer(); renderFocus(); syncNotif(false); },1000); }
+  function startTick(){ stopTick(); tick=setInterval(function(){ pomoTick(); renderTimer(); renderFocus(); },1000); }
   function stopTick(){ if(tick){ clearInterval(tick); tick=null; } }
 
   /* ---------- stats ---------- */
@@ -1267,7 +1231,7 @@
   });
 
   /* ---------- update check ---------- */
-  var APP_VERSION='1.4.0';
+  var APP_VERSION='1.5.0';
   (function(){
     var bar=document.getElementById('update-bar');
     if(!bar||typeof fetch!=='function') return;
