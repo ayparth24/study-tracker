@@ -428,7 +428,7 @@
   }
 
   /* ---------- distraction watch ---------- */
-  var hiddenAt=null,distracted=false,audioReady=false;
+  var hiddenAt=null,distracted=false,audioReady=false,awayTimer=null;
   function distractCount(){ return (state.distractions&&state.distractions[dayKey()])||0; }
   function bumpDistract(){ if(!state.distractions) state.distractions={};
     var k=dayKey(); state.distractions[k]=(state.distractions[k]||0)+1; save(); }
@@ -447,8 +447,19 @@
   };
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){
-      if(state.current && !state.current.paused){ hiddenAt=Date.now(); distracted=true; }
+      if(state.current && !state.current.paused){
+        hiddenAt=Date.now(); distracted=true;
+        clearTimeout(awayTimer);
+        awayTimer=setTimeout(function(){
+          if(document.hidden && state.current && !state.current.paused){
+            bumpDistract();
+            tone([520,380]);
+            pushNote('Phone chhod ke wapas aa','Timer chal raha hai aur tu dusri app par hai. 20 second ho gaye.');
+          }
+        },20000);
+      }
     } else {
+      clearTimeout(awayTimer);
       if(distracted && hiddenAt && state.current && !state.current.paused && (Date.now()-hiddenAt)>=4000){
         bumpDistract(); showAngry(distractCount()); renderTimer();
       }
@@ -810,6 +821,17 @@
       box.appendChild(b);
     });
   }
+
+  window.addEventListener('pagehide',function(){
+    if(state.current && !state.current.paused){ try{ state.current.lastAway=Date.now(); save(); }catch(e){} }
+  });
+  window.addEventListener('pageshow',function(){
+    if(state.current && state.current.lastAway){
+      var away=Date.now()-state.current.lastAway;
+      if(away>=20000 && !state.current.paused){ bumpDistract(); showAngry(distractCount()); renderTimer(); }
+      state.current.lastAway=0; save();
+    }
+  });
 
   var d=new Date();
   document.getElementById('today-label').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
