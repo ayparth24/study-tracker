@@ -44,18 +44,18 @@ jobs:
 
       - name: Apply app icon
         run: |
-          set -e
           R=android/app/src/main/res
-          IM=$(command -v magick || command -v convert)
-          echo "imagemagick: $IM"
-          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${pair%%:*}; s=${pair##*:}; h=$((s/2))
-            "$IM" icon.png -resize ${s}x${s} "$R/mipmap-$n/ic_launcher.png"
-            "$IM" icon.png -resize ${s}x${s} \
-              \( -size ${s}x${s} xc:none -fill white -draw "circle $h,$h $h,1" \) \
-              -compose DstIn -composite "$R/mipmap-$n/ic_launcher_round.png"
-          done
-          # the adaptive-icon XML would override the PNGs above, so remove it
+          cp android-launcher-96.png  "$R/mipmap-mdpi/ic_launcher.png"
+          cp android-launcher-96.png  "$R/mipmap-hdpi/ic_launcher.png"
+          cp android-launcher-96.png  "$R/mipmap-xhdpi/ic_launcher.png"
+          cp android-launcher-192.png "$R/mipmap-xxhdpi/ic_launcher.png"
+          cp android-launcher-192.png "$R/mipmap-xxxhdpi/ic_launcher.png"
+          cp android-launcher-round-96.png  "$R/mipmap-mdpi/ic_launcher_round.png"
+          cp android-launcher-round-96.png  "$R/mipmap-hdpi/ic_launcher_round.png"
+          cp android-launcher-round-96.png  "$R/mipmap-xhdpi/ic_launcher_round.png"
+          cp android-launcher-round-192.png "$R/mipmap-xxhdpi/ic_launcher_round.png"
+          cp android-launcher-round-192.png "$R/mipmap-xxxhdpi/ic_launcher_round.png"
+          # the adaptive-icon XML would win over the PNGs above, so remove it
           rm -f "$R/mipmap-anydpi-v26/ic_launcher.xml" "$R/mipmap-anydpi-v26/ic_launcher_round.xml"
           echo "--- launcher icons in the build ---"
           ls -l "$R"/mipmap-*/ic_launcher*.png
