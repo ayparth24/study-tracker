@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.5.0"
-  RELEASE_TAG: "v1.5.0"
+  APP_VERSION: "1.6.0"
+  RELEASE_TAG: "v1.6.0"
 
 jobs:
   build-apk:
@@ -37,10 +37,28 @@ jobs:
         run: npx cap add android
 
       - name: Set app version
-        run: sed -i 's/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
+        run: sed -i 's/versionName "1.0"/versionName "1.6.0"/' android/app/build.gradle
 
       - name: Sync web assets
         run: npx cap sync android
+
+      - name: Apply app icon
+        run: |
+          set -e
+          R=android/app/src/main/res
+          IM=$(command -v magick || command -v convert)
+          echo "imagemagick: $IM"
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${pair%%:*}; s=${pair##*:}; h=$((s/2))
+            "$IM" icon.png -resize ${s}x${s} "$R/mipmap-$n/ic_launcher.png"
+            "$IM" icon.png -resize ${s}x${s} \
+              \( -size ${s}x${s} xc:none -fill white -draw "circle $h,$h $h,1" \) \
+              -compose DstIn -composite "$R/mipmap-$n/ic_launcher_round.png"
+          done
+          # the adaptive-icon XML would override the PNGs above, so remove it
+          rm -f "$R/mipmap-anydpi-v26/ic_launcher.xml" "$R/mipmap-anydpi-v26/ic_launcher_round.xml"
+          echo "--- launcher icons in the build ---"
+          ls -l "$R"/mipmap-*/ic_launcher*.png
 
       - name: Build release APK
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
@@ -75,6 +93,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" \
-            --title "Study Tracker 1.5" \
-            --notes "Study Tracker 1.5.0 for Android. The timer notification is gone, and the distraction warning now only fires when you stay away from the app for more than 20 seconds - it no longer appears when you stop a session. Keeps the focus screen, the stopwatch/countdown switch, the visible goal button and the searchable subject list. Signed with the permanent release key: installs over 1.1.0-1.4.0 and keeps your data."
+            --title "Study Tracker 1.6" \
+            --notes "Study Tracker 1.6.0 for Android. New logo: the app now has its own hourglass mark (mint to cyan sand on a deep violet badge) as the launcher icon, the browser favicon and the release image, so it no longer looks like any other app. The APK is built with that icon baked into every launcher density. Everything from 1.5.0 is unchanged: focus screen, stopwatch/countdown switch, the visible goal button, the searchable subject list, and the distraction warning that only fires after 20 seconds away. Signed with the permanent release key: installs over 1.1.0-1.5.0 and keeps your data.""
           gh release upload "$RELEASE_TAG" study-tracker-*.apk --clobber
