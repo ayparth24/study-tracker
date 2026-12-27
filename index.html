@@ -609,14 +609,6 @@
     if(document.hidden){
       if(state.current && !state.current.paused){
         hiddenAt=Date.now(); distracted=true;
-        clearTimeout(awayTimer);
-        awayTimer=setTimeout(function(){
-          if(document.hidden && state.current && !state.current.paused){
-            bumpDistract();
-            tone([520,380]);
-            pushNote('Phone chhod ke wapas aa','Timer chal raha hai aur tu dusri app par hai. 20 second ho gaye.');
-          }
-        },20000);
       }
     } else {
       clearTimeout(awayTimer);
