@@ -1,5 +1,7 @@
 # Study Tracker
 
+<img src="icon.png" width="96" height="96" alt="Study Tracker icon">
+
 A small offline study app in one HTML file. Open it, pick a subject, start the timer, and it keeps track of chapters, revisions, test marks and how consistent you have been. Everything is saved in your browser.
 
 Live app: https://ayparth24.github.io/study-tracker/
