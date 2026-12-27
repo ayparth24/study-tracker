@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.2.0"
-  RELEASE_TAG: "v1.2.0"
+  APP_VERSION: "1.3.0"
+  RELEASE_TAG: "v1.3.0"
 
 jobs:
   build-apk:
@@ -37,7 +37,7 @@ jobs:
         run: npx cap add android
 
       - name: Set app version
-        run: sed -i 's/versionName "1.0"/versionName "1.2.0"/' android/app/build.gradle
+        run: sed -i 's/versionName "1.0"/versionName "1.3.0"/' android/app/build.gradle
 
       - name: Sync web assets
         run: npx cap sync android
@@ -75,6 +75,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" \
-            --title "Study Tracker 1.2" \
-            --notes "Study Tracker $APP_VERSION for Android. Signed with the permanent release key, so this build installs over future versions and keeps your data. Adds a custom daily goal you set yourself, and a searchable built-in subject list for adding subjects. Also keeps the in-app update check. Note: the 1.0.0 build was debug-signed, so uninstall it once before installing any 1.1+ build."
+            --title "Study Tracker 1.3" \
+            --notes "Study Tracker 1.3.0 for Android. Fixes the custom daily goal: the hours box now accepts 2.5, 2,5, 2h or 90m, shows an inline message when the number cannot be read, saves on Enter as well as Save, and the sheet scrolls so the button is reachable with the keyboard open. Subjects come from the searchable CBSE list. Signed with the permanent release key: installs over 1.1.0 and 1.2.0 and keeps your data."
           gh release upload "$RELEASE_TAG" study-tracker-*.apk --clobber
