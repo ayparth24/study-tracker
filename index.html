@@ -252,6 +252,17 @@
     background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.10) 50%,transparent 70%);
     transform:translateX(-100%);animation:examSweep 5.5s ease-in-out infinite}
   @keyframes examSweep{0%{transform:translateX(-100%)}60%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+
+  .update{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;
+    background:linear-gradient(180deg,rgba(74,222,128,.14),rgba(96,165,250,.07));
+    border:1px solid rgba(74,222,128,.30);border-radius:14px}
+  .update[hidden]{display:none}
+  .update-txt{flex:1;font-size:12.5px;line-height:1.35;color:var(--dim)}
+  .update-txt b{display:block;color:var(--txt);font-size:13px;font-weight:600;letter-spacing:-.1px}
+  .update-btn{background:var(--mint);color:#07220f;font-weight:700;font-size:12.5px;text-decoration:none;
+    padding:9px 14px;border-radius:10px;white-space:nowrap}
+  .update-btn:active{transform:scale(.97)}
+  .update-x{background:none;border:0;color:var(--dim2);font-size:19px;line-height:1;padding:2px 4px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -263,6 +274,12 @@
     <div class="sub" id="today-label"></div>
   </div>
   <div class="pill" id="streak-pill"><span class="sdot"></span><span id="streak-txt">0 day streak</span></div>
+</div>
+
+<div class="update" id="update-bar" hidden>
+  <div class="update-txt"><b>Naya version aa gaya</b><span id="update-ver">v1.1.0</span> · download karke install kar le</div>
+  <a class="update-btn" id="update-link" href="#" target="_blank" rel="noopener">Download</a>
+  <button class="update-x" id="update-close" aria-label="Band karo">×</button>
 </div>
 
 <div class="exam">
@@ -832,6 +849,33 @@
       state.current.lastAway=0; save();
     }
   });
+
+  /* ---------- update check ---------- */
+  var APP_VERSION='1.1.0';
+  (function(){
+    var bar=document.getElementById('update-bar');
+    if(!bar||typeof fetch!=='function') return;
+    function cmp(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);
+      for(var i=0;i<3;i++){var x=a[i]||0,y=b[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
+    var dismissed=null; try{ dismissed=localStorage.getItem(KEY+'-dismissed'); }catch(e){}
+    fetch('https://api.github.com/repos/ayparth24/study-tracker/releases/latest',{cache:'no-store'})
+      .then(function(r){ return r.ok? r.json(): null })
+      .then(function(rel){
+        if(!rel||!rel.tag_name) return;
+        var tag=String(rel.tag_name).replace(/^v/i,'');
+        if(cmp(tag,APP_VERSION)<=0) return;
+        if(dismissed===tag) return;
+        var apk=null;
+        (rel.assets||[]).forEach(function(a){ if(/\.apk$/i.test(a.name||'')) apk=a.browser_download_url; });
+        if(!apk) return;
+        document.getElementById('update-ver').textContent='v'+tag;
+        document.getElementById('update-link').href=apk;
+        bar.hidden=false;
+        document.getElementById('update-close').onclick=function(){
+          bar.hidden=true; try{ localStorage.setItem(KEY+'-dismissed',tag); }catch(e){}
+        };
+      })['catch'](function(){});
+  })();
 
   var d=new Date();
   document.getElementById('today-label').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});

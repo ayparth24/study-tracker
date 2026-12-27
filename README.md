@@ -17,7 +17,7 @@ Live app: https://ayparth24.github.io/study-tracker/
 - **Activity heatmap** - a calendar heatmap of study days, plus a streak count.
 - **Weekly view** - how much you studied this week, per day.
 - **Backup** - export all data to a JSON file and import it back later.
-- **Works offline** - no accounts, no server, no network requests.
+- **Works offline** - no accounts, no server, no background traffic. The only network call is the optional update check described below.
 
 ## Run it locally
 
@@ -40,14 +40,16 @@ All data lives in your browser's `localStorage` on the device you use. Nothing i
 
 ## Android app
 
-A ready-to-install Android build is attached to the [v1.0.0 release](https://github.com/ayparth24/study-tracker/releases/tag/v1.0.0):
-
-**[Download app-debug.apk](https://github.com/ayparth24/study-tracker/releases/download/v1.0.0/app-debug.apk)** (about 3.6 MB)
+Installable build: **[study-tracker-1.1.0.apk](https://github.com/ayparth24/study-tracker/releases/download/v1.1.0/study-tracker-1.1.0.apk)** (release page: [v1.1.0](https://github.com/ayparth24/study-tracker/releases/tag/v1.1.0)).
 
 The app is this same page wrapped with Capacitor, so it runs offline and keeps your data in the app's own local storage.
 
-- It is **debug-signed**. That is fine for sideloading (copy the file to the phone, open it, allow installing from that source), but it is not a Play Store build - that needs a release keystore and an AAB.
-- Every push to `main` rebuilds it. `.github/workflows/android.yml` runs `npm install`, `npx cap add android`, `./gradlew assembleDebug`, uploads the APK as a workflow artifact and re-attaches it to the `v1.0.0` release. Bump the version in `package.json` and in the workflow when you want a new release tag.
+- **Signed with the project's permanent release key** (`studytracker`), so each new build installs straight over the previous one and keeps your data.
+- The 1.0.0 build was debug-signed, which Android treats as a different app. If you installed that one, uninstall it once before installing 1.1.0 - the two signatures cannot replace each other.
+- **Update check inside the app**: on launch it asks GitHub for the latest release and, if a newer version exists, shows a small banner with a download link. It stays silent when you are offline or already current, and dismissing it hides it for that version.
+- Every push to `main` rebuilds and re-signs it: `.github/workflows/android.yml` copies `index.html` to `www/`, runs `npm install`, `npx cap add android`, `./gradlew assembleRelease`, decrypts `android-keystore.p12.enc` with the `KEYSTORE_PASSWORD` repository secret, signs the APK with `apksigner`, and re-attaches it to the release. Bump `APP_VERSION`/`RELEASE_TAG` in the workflow, the `versionName` sed step, `package.json` and the `APP_VERSION` constant in `index.html` together when releasing a new version.
+
+The keystore is never committed in the clear. The encrypted copy in the repo is useless without the password, which lives in the vault - not in this repo and not in the workflow file.
 
 ## License
 
