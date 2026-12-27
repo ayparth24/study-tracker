@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+env:
+  APP_VERSION: "1.1.0"
+  RELEASE_TAG: "v1.1.0"
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -33,23 +37,44 @@ jobs:
         run: npx cap add android
 
       - name: Set app version
-        run: sed -i 's/versionName "1.0"/versionName "1.0.0"/' android/app/build.gradle
+        run: sed -i 's/versionName "1.0"/versionName "1.1.0"/' android/app/build.gradle
 
       - name: Sync web assets
         run: npx cap sync android
 
-      - name: Build debug APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Build release APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+
+      - name: Decrypt keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then echo "KEYSTORE_PASSWORD secret is missing"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-keystore.p12.enc -out "$RUNNER_TEMP/keystore.p12" -pass env:KEYSTORE_PASSWORD
+
+      - name: Sign APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/keystore.p12" --ks-key-alias studytracker \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out "study-tracker-$APP_VERSION.apk" aligned.apk
+          "$BT/apksigner" verify --print-certs "study-tracker-$APP_VERSION.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: study-tracker-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: study-tracker-*.apk
 
-      - name: Attach APK to release v1.0.0
+      - name: Attach APK to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 --title "Study Tracker 1.0" --notes "Study Tracker 1.0.0 for Android. Debug-signed build: installs on any Android phone by sideloading, not intended for the Play Store."
-          gh release upload v1.0.0 android/app/build/outputs/apk/debug/app-debug.apk --clobber
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" \
+            --title "Study Tracker 1.1" \
+            --notes "Study Tracker $APP_VERSION for Android. Signed with the permanent release key, so this build installs over future versions and keeps your data. Adds an in-app update check. Note: the earlier 1.0.0 build was debug-signed, so uninstall it once before installing this one."
+          gh release upload "$RELEASE_TAG" study-tracker-*.apk --clobber
