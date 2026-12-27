@@ -299,6 +299,48 @@
   .sitem:active{background:rgba(255,255,255,.045)}
   .sitem .plus{color:var(--mint);font-size:17px;line-height:1}
   .slist .none{color:var(--dim2);font-size:12.5px;text-align:center;padding:18px 0}
+
+  .modes{display:flex;gap:6px;background:var(--card2);border:1px solid var(--line);
+    border-radius:13px;padding:4px;margin-bottom:14px}
+  .modes button{flex:1;background:none;border:0;color:var(--dim);font-size:12.5px;font-weight:650;
+    padding:9px 10px;border-radius:10px;transition:background .18s ease,color .18s ease}
+  .modes button.on{background:linear-gradient(180deg,rgba(96,165,250,.22),rgba(74,222,128,.16));
+    color:var(--txt);box-shadow:inset 0 0 0 1px rgba(148,197,255,.25)}
+  .cdrow{margin:0 0 12px}
+  .cdchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .cdchips button{background:var(--card2);border:1px solid var(--line);color:var(--dim);
+    border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:600}
+  .cdchips button.on{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.4);color:#8bf0b4}
+  .cdcustom{display:flex;gap:8px;margin-top:9px}
+  .cdcustom input{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;text-align:center}
+  .cdcustom button{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:11px;padding:10px 14px;font-size:12.5px;font-weight:650}
+  .goalrow{display:flex;justify-content:center;margin:2px 0 14px}
+  .goalbtn{background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.28);color:#a9c8ee;
+    border-radius:999px;padding:8px 14px;font-size:12px;font-weight:650}
+  .goalbtn.set{background:rgba(74,222,128,.10);border-color:rgba(74,222,128,.28);color:#8bf0b4}
+
+  .sec{margin-top:26px}
+  .card{border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.22)}
+  .chips .chip.on,.chips button.on{box-shadow:0 0 0 1px rgba(74,222,128,.35),0 6px 18px rgba(74,222,128,.12)}
+  .clock{letter-spacing:-1.5px}
+
+  .focus{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;padding:24px;
+    background:radial-gradient(700px 420px at 50% 12%,rgba(96,165,250,.18),transparent 70%),
+      radial-gradient(600px 380px at 50% 100%,rgba(74,222,128,.14),transparent 70%),#070a0f}
+  .focus[hidden]{display:none}
+  .focus-top{text-align:center}
+  .focus-sub{font-size:14px;color:var(--dim);margin-top:6px;letter-spacing:.2px}
+  .focus-time{font-size:76px;font-weight:750;letter-spacing:-3px;line-height:1;
+    font-variant-numeric:tabular-nums;margin:22px 0 6px;
+    background:linear-gradient(180deg,#eef2f8,#9fd8ff 70%,#a7f3d0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+  .focus-note{font-size:11.5px;color:var(--dim2);margin-bottom:26px}
+  .focus-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
+  .focus-btns button{padding:16px;border-radius:16px;font-size:15px;font-weight:700}
+  .focus-btns .stop{background:rgba(239,104,104,.14);border:1px solid rgba(239,104,104,.35);color:#ffb3b3}
 </style>
 </head>
 <body>
@@ -327,6 +369,10 @@
 </div>
 
 <div class="card">
+  <div class="modes" id="modes">
+    <button type="button" data-mode="stopwatch" class="on">Stopwatch</button>
+    <button type="button" data-mode="countdown">Countdown</button>
+  </div>
   <div class="pomo">
     <div class="switch" id="pomo-sw"><i></i></div>
     <span>Pomodoro 25 / 5</span>
@@ -347,7 +393,19 @@
       <div class="distract" id="distract-line"></div>
     </div>
   </div>
+  <div class="cdrow" id="cd-row" hidden>
+    <div class="cdchips" id="cd-chips">
+      <button type="button" data-min="10">10m</button><button type="button" data-min="15">15m</button>
+      <button type="button" data-min="25">25m</button><button type="button" data-min="45">45m</button>
+      <button type="button" data-min="60">1h</button>
+    </div>
+    <div class="cdcustom">
+      <input id="cd-input" type="text" inputmode="numeric" placeholder="ya apna time (min)" autocomplete="off">
+      <button type="button" id="cd-set">Set</button>
+    </div>
+  </div>
   <div class="chips" id="chips"></div>
+  <div class="goalrow"><button type="button" class="goalbtn" id="goal-open">Goal set karo</button></div>
   <div class="btns">
     <button class="primary" id="btn-start">Start session</button>
     <button class="ghost" id="btn-pause" style="display:none">Pause</button>
@@ -395,6 +453,19 @@
 </div>
 
 <div class="tiny">Saved on this phone · works offline</div>
+<div class="focus" id="focus" hidden>
+  <div class="focus-top">
+    <div class="kicker">Focus</div>
+    <div class="focus-sub" id="focus-sub">Study Tracker</div>
+  </div>
+  <div class="focus-time" id="focus-time">00:00</div>
+  <div class="focus-note" id="focus-note">Tap time = pause / resume</div>
+  <div class="focus-btns">
+    <button class="ghost" type="button" id="focus-break">Break 5 min</button>
+    <button class="stop" type="button" id="focus-stop">Stop session</button>
+  </div>
+</div>
+
 <div class="sheet-wrap" id="sheet-goal" hidden>
   <div class="sheet">
     <div class="sheet-h">Daily goal</div>
@@ -450,7 +521,7 @@
   function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function addDays(k,n){ var p=k.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); d.setDate(d.getDate()+n); return dayKey(d); }
   function seed(){
-    return {goal:240, examDate:'', distractions:{}, tests:[], subjects:[
+    return {goal:0, mode:'stopwatch', cdMin:0, examDate:'', distractions:{}, tests:[], subjects:[
       {id:uid(),name:'Physics',chapters:[]},
       {id:uid(),name:'Chemistry',chapters:[]},
       {id:uid(),name:'Maths',chapters:[]},
@@ -462,7 +533,10 @@
       var r=localStorage.getItem(KEY);
       if(r){ var s=JSON.parse(r);
         if(s&&s.subjects){
-          if(!s.goal) s.goal=240;
+          if(typeof s.goal!=='number') s.goal=0;
+          if(!s.goalSet && s.goal===240) s.goal=0;
+          if(s.mode!=='countdown') s.mode='stopwatch';
+          if(typeof s.cdMin!=='number') s.cdMin=0;
           if(!s.distractions) s.distractions={};
           if(!s.tests) s.tests=[];
           if(!s.pomo) s.pomo={on:false};
@@ -564,15 +638,18 @@
     if(c.phase==='break') return Math.max(0,(c.breakEnd||0)-Date.now());
     return c.accum + (c.paused?0:(Date.now()-c.since));
   }
+  function isCountdown(c){ return !!(c && c.mode==='countdown'); }
   function renderTimer(){
     var c=state.current, el=sessionElapsed(c);
     var clock=document.getElementById('clock');
-    clock.textContent=fmtClock(el);
+    var show = isCountdown(c) ? Math.max(0,(c.targetMs||0)-el) : el;
+    clock.textContent=fmtClock(show);
     clock.classList.toggle('idle', !c);
     var lab=document.getElementById('timer-label');
     if(!c){ lab.textContent = selectedId? subjectName(selectedId) : 'Pick a subject'; }
     else if(c.phase==='break'){ lab.textContent='Break · '+(currentSubject()?currentSubject().name:''); }
-    else { lab.innerHTML='<span class="liveDot"></span>'+(currentSubject()?currentSubject().name:'') + (state.pomo.on?' · pomodoro':''); }
+    else { lab.innerHTML='<span class="liveDot"></span>'+(currentSubject()?currentSubject().name:'') +
+      (isCountdown(c)?' · countdown':(state.pomo.on?' · pomodoro':'')); }
 
     var ringEl=document.querySelector('.ring');
     if(ringEl) ringEl.classList.toggle('live', !!(c && !c.paused && c.phase!=='break'));
@@ -583,14 +660,29 @@
     document.getElementById('btn-pause').textContent=(c&&c.paused)?'Resume':'Pause';
     document.getElementById('pomo-sw').classList.toggle('on', !!state.pomo.on);
 
-    var today=minsOn(dayKey()), pct=Math.min(1,today/state.goal), C=666;
-    document.getElementById('ring-prog').style.strokeDashoffset=String(C-C*pct);
-    document.getElementById('goal-line').textContent='Goal '+fmtMin(state.goal)+' · '+Math.round(pct*100)+'%';
+    var C=666, pct=0;
+    if(isCountdown(c) && c.phase!=='break' && (c.targetMs||0)>0){ pct=1-show/(c.targetMs); }
+    else if(state.goal>0){ pct=Math.min(1,minsOn(dayKey())/state.goal); }
+    document.getElementById('ring-prog').style.strokeDashoffset=String(C-C*Math.max(0,Math.min(1,pct)));
+    var gl=document.getElementById('goal-line');
+    if(state.goal>0){ gl.textContent='Goal '+fmtMin(state.goal)+' · '+Math.round(Math.min(1,minsOn(dayKey())/state.goal)*100)+'%'; }
+    else { gl.textContent='Koi goal set nahi'; }
     var dc=distractCount();
     document.getElementById('distract-line').textContent = dc? ('Distractions today: '+dc) : '';
+    if(c && !document.getElementById('focus').hidden) renderFocus();
   }
   function pomoTick(){
-    var c=state.current; if(!c||!state.pomo.on||c.paused) return;
+    var c=state.current; if(!c||c.paused) return;
+    if(isCountdown(c) && c.phase!=='break'){
+      if(sessionElapsed(c)>=c.targetMs){
+        var done=Math.round(c.targetMs/60000), sid=c.subjectId;
+        if(done>=1) state.sessions.push({id:uid(),subjectId:sid,date:dayKey(),minutes:done,ts:Date.now()});
+        state.current=null; save(); stopTick(); selectedId=sid; renderAll(); hideFocus(); lnClear();
+        tone([880,660,880]); buzz([220,120,220]); pushNote('Countdown poora','Aaj ka session save ho gaya.');
+        toast('Countdown poora · '+done+' min saved'); return;
+      }
+    }
+    if(!state.pomo.on) return;
     if(c.phase==='work'){
       if((c.accum + (Date.now()-c.since))>=WORK_MS){
         state.sessions.push({id:uid(),subjectId:c.subjectId,date:dayKey(),minutes:25,ts:Date.now()});
@@ -608,10 +700,13 @@
   }
   document.getElementById('btn-start').onclick=function(){
     if(!selectedId){ toast('Pick a subject first'); return; }
+    if(state.mode==='countdown' && !(state.cdMin>0)){ toast('Countdown ke liye time chuno'); setMode('countdown'); return; }
     try{ if(window.Notification && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
     if(!audioReady){ audioReady=true; }
-    state.current={subjectId:selectedId,accum:0,since:Date.now(),paused:false,phase:'work',breakEnd:0};
-    save(); startTick(); renderTimer();
+    state.current={subjectId:selectedId,accum:0,since:Date.now(),paused:false,phase:'work',breakEnd:0,
+      mode:state.mode, targetMs: state.mode==='countdown'? state.cdMin*60000 : 0};
+    save(); startTick(); renderTimer(); showFocus(); lnAsk(); syncNotif(true);
+    if(state.mode==='countdown') lnEndAt(state.cdMin*60000, 'Countdown poora', 'Session save ho gaya - '+fmtMin(state.cdMin));
   };
   document.getElementById('btn-pause').onclick=function(){
     var c=state.current; if(!c) return;
@@ -624,16 +719,139 @@
     var el = c.phase==='break' ? 0 : (c.accum + (c.paused?0:(Date.now()-c.since)));
     var minutes=Math.round(el/60000), sid=c.subjectId;
     if(minutes>=1) state.sessions.push({id:uid(),subjectId:sid,date:dayKey(),minutes:minutes,ts:Date.now()});
-    state.current=null; save(); stopTick(); selectedId=sid; renderAll();
+    state.current=null; save(); stopTick(); selectedId=sid; renderAll(); hideFocus(); lnClear();
     if(minutes>=1) burst();
     toast(minutes>=1?('Saved · '+minutes+' min'):'Too short to save');
   };
+  /* ---------- notification for the running timer ---------- */
+  function lnPlugin(){
+    try{ if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications) return Capacitor.Plugins.LocalNotifications; }catch(e){}
+    return null;
+  }
+  function lnAsk(){
+    var LN=lnPlugin(); if(!LN) return;
+    try{ if(LN.requestPermissions) LN.requestPermissions().catch(function(){}); }catch(e){}
+  }
+  function lnTimer(title,body){
+    var LN=lnPlugin(); if(!LN) return;
+    try{
+      LN.schedule({notifications:[{id:101,title:title,body:body,ongoing:true,autoCancel:false,
+        schedule:{at:new Date(Date.now()+400)}}]}).catch(function(){});
+    }catch(e){}
+  }
+  function lnClear(){
+    var LN=lnPlugin(); if(!LN) return;
+    try{ LN.cancel({notifications:[{id:101},{id:102}]}).catch(function(){}); }catch(e){}
+  }
+  function lnEndAt(ms,title,body){
+    var LN=lnPlugin(); if(!LN) return;
+    try{
+      LN.schedule({notifications:[{id:102,title:title,body:body,
+        schedule:{at:new Date(Date.now()+Math.max(1000,ms))}}]}).catch(function(){});
+    }catch(e){}
+  }
+  var lastNotif=0;
+  function syncNotif(force){
+    var c=state.current;
+    if(!c){ if(force||lastNotif){ lnClear(); lastNotif=0; } return; }
+    if(Date.now()-(lastNotif||0)<30000 && !force) return;
+    lastNotif=Date.now();
+    var el=sessionElapsed(c);
+    var sub=currentSubject()?currentSubject().name:'Study';
+    if(c.phase==='break'){ lnTimer(sub+' · break','Break chal raha hai · '+fmtClock(el)+' baaki'); }
+    else if(isCountdown(c)){ lnTimer(sub+' · countdown', fmtClock(Math.max(0,c.targetMs-el))+' baaki'); }
+    else { lnTimer(sub+' · timer','Chal raha hai · '+fmtClock(el)); }
+  }
+
+  /* ---------- focused running screen ---------- */
+  function showFocus(){ document.getElementById('focus').hidden=false; renderFocus(); }
+  function hideFocus(){ document.getElementById('focus').hidden=true; }
+  function renderFocus(){
+    var c=state.current;
+    if(!c){ hideFocus(); return; }
+    var el=sessionElapsed(c);
+    var show = c.phase==='break' ? el : (isCountdown(c) ? Math.max(0,c.targetMs-el) : el);
+    document.getElementById('focus-time').textContent=fmtClock(show);
+    var sub=currentSubject()?currentSubject().name:'Study';
+    document.getElementById('focus-sub').textContent = c.phase==='break' ? (sub+' · break') : sub;
+    var note=document.getElementById('focus-note');
+    note.textContent = c.paused ? 'Paused · tap time = resume'
+      : (c.phase==='break' ? 'Break chal raha hai' : 'Tap time = pause / resume');
+    document.getElementById('focus-break').textContent = c.phase==='break' ? 'Wapas padho' : 'Break 5 min';
+  }
+  document.getElementById('focus-time').onclick=function(){
+    var c=state.current; if(!c) return;
+    if(c.paused){ c.since=Date.now(); c.paused=false; startTick(); }
+    else { if(c.phase==='work') c.accum+=Date.now()-c.since; c.paused=true; stopTick(); }
+    save(); renderTimer(); renderFocus(); syncNotif(true);
+  };
+  document.getElementById('focus-break').onclick=function(){
+    var c=state.current; if(!c) return;
+    if(c.phase==='break'){
+      c.phase='work'; c.accum=0; c.since=Date.now(); c.breakEnd=0; c.paused=false;
+      startTick(); toast('Wapas padhai · chalo');
+    } else {
+      if(c.phase==='work') c.accum+=Date.now()-c.since;
+      c.phase='break'; c.breakEnd=Date.now()+5*60000; c.paused=false; c.since=Date.now();
+      startTick(); toast('Break · 5 min');
+    }
+    save(); renderTimer(); renderFocus(); syncNotif(true);
+  };
+  document.getElementById('focus-stop').onclick=function(){ document.getElementById('btn-stop').click(); };
+
+  /* ---------- timer mode + countdown picker ---------- */
+  function setMode(m){
+    state.mode=(m==='countdown')?'countdown':'stopwatch'; save(); renderModes();
+    document.getElementById('cd-row').hidden = state.mode!=='countdown';
+    document.getElementById('btn-start').textContent = state.mode==='countdown'
+      ? (state.cdMin>0 ? ('Start '+fmtMin(state.cdMin)+' countdown') : 'Start countdown')
+      : 'Start session';
+    renderTimer();
+  }
+  function renderModes(){
+    var btns=document.querySelectorAll('#modes button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].className = (btns[i].getAttribute('data-mode')===state.mode)?'on':'';
+    }
+    var cbtns=document.querySelectorAll('#cd-chips button');
+    for(var j=0;j<cbtns.length;j++){
+      cbtns[j].className = (parseInt(cbtns[j].getAttribute('data-min'),10)===state.cdMin)?'on':'';
+    }
+    var gb=document.getElementById('goal-open');
+    if(state.goal>0){ gb.textContent='Goal: '+fmtMin(state.goal)+' · badlo'; gb.className='goalbtn set'; }
+    else { gb.textContent='Goal set karo'; gb.className='goalbtn'; }
+  }
+  var modeBtns=document.querySelectorAll('#modes button');
+  for(var mi=0;mi<modeBtns.length;mi++){
+    modeBtns[mi].onclick=function(){ setMode(this.getAttribute('data-mode')); };
+  }
+  var cdBtns=document.querySelectorAll('#cd-chips button');
+  for(var ci=0;ci<cdBtns.length;ci++){
+    cdBtns[ci].onclick=function(){
+      state.cdMin=parseInt(this.getAttribute('data-min'),10); save(); renderModes(); setMode('countdown');
+      toast('Countdown · '+fmtMin(state.cdMin));
+    };
+  }
+  function applyCdInput(){
+    var raw=String(document.getElementById('cd-input').value||'').trim().toLowerCase().replace(',','.');
+    var m=raw.match(/^(\d+(?:\.\d+)?)\s*(m|min|mins|minute|minutes)?$/);
+    if(!m){ toast('Minutes me number daal - jaise 30'); return; }
+    var mins=Math.round(parseFloat(m[1]));
+    if(mins<1){ toast('Kam se kam 1 min'); return; }
+    if(mins>600){ mins=600; }
+    state.cdMin=mins; save(); renderModes(); setMode('countdown');
+    toast('Countdown · '+fmtMin(mins));
+  }
+  document.getElementById('cd-set').onclick=applyCdInput;
+  document.getElementById('cd-input').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); applyCdInput(); } });
+  document.getElementById('goal-open').onclick=openGoal;
+
   document.getElementById('pomo-sw').onclick=function(){
     state.pomo.on=!state.pomo.on; save();
     if(state.current && state.pomo.on && state.current.phase!=='work'){ state.current.phase='work'; state.current.accum=0; state.current.since=Date.now(); }
     renderTimer(); toast(state.pomo.on?'Pomodoro on · 25 min padhai, 5 min break':'Pomodoro off');
   };
-  function startTick(){ stopTick(); tick=setInterval(function(){ pomoTick(); renderTimer(); },1000); }
+  function startTick(){ stopTick(); tick=setInterval(function(){ pomoTick(); renderTimer(); renderFocus(); syncNotif(false); },1000); }
   function stopTick(){ if(tick){ clearInterval(tick); tick=null; } }
 
   /* ---------- stats ---------- */
@@ -842,7 +1060,7 @@
     var mins=r.min;
     if(mins<15){ goalMsg('Kam se kam 15 min rakho.',false); return; }
     if(mins>960){ mins=960; goalMsg('16 ghante max - 16h set kar diya.',true); }
-    state.goal=mins; save(); renderAll();
+    state.goal=mins; state.goalSet=true; save(); renderAll(); renderModes();
     goalMsg('Saved: '+fmtMin(mins)+' / day',true);
     toast('Goal set · '+fmtMin(mins));
     setTimeout(function(){ closeSheet('sheet-goal'); goalMsg('',false); },450);
@@ -1018,7 +1236,7 @@
     });
   }
 
-  function renderAll(){ renderStats(); renderWeek(); renderExam(); renderRevisions(); renderSubjects(); renderTests(); renderHeat(); renderChips(); renderTimer(); initReveal(); }
+  function renderAll(){ renderStats(); renderWeek(); renderExam(); renderRevisions(); renderSubjects(); renderTests(); renderHeat(); renderChips(); renderModes(); renderTimer(); initReveal(); }
 
   function renderChips(){
     var box=document.getElementById('chips'); box.innerHTML='';
@@ -1048,7 +1266,7 @@
   });
 
   /* ---------- update check ---------- */
-  var APP_VERSION='1.3.0';
+  var APP_VERSION='1.4.0';
   (function(){
     var bar=document.getElementById('update-bar');
     if(!bar||typeof fetch!=='function') return;
@@ -1079,6 +1297,11 @@
 
   if(state.current && !state.current.paused) startTick();
   renderAll();
+  if(state.current) showFocus();
+  document.getElementById('cd-row').hidden = state.mode!=='countdown';
+  document.getElementById('btn-start').textContent = state.mode==='countdown'
+    ? (state.cdMin>0 ? ('Start '+fmtMin(state.cdMin)+' countdown') : 'Start countdown')
+    : 'Start session';
   setInterval(renderStats,30000);
 })();
 </script>
