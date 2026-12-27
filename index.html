@@ -263,6 +263,39 @@
     padding:9px 14px;border-radius:10px;white-space:nowrap}
   .update-btn:active{transform:scale(.97)}
   .update-x{background:none;border:0;color:var(--dim2);font-size:19px;line-height:1;padding:2px 4px;cursor:pointer}
+
+  .goal{cursor:pointer}
+  .goal::after{content:" \270E";opacity:.55;font-size:10px}
+  .sheet-wrap{position:fixed;inset:0;background:rgba(6,8,12,.74);-webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;
+    padding:16px;z-index:60}
+  .sheet-wrap[hidden]{display:none}
+  .sheet{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 24px 70px rgba(0,0,0,.55);animation:sheetUp .22s ease both}
+  @keyframes sheetUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+  .sheet-h{font-size:16px;font-weight:700;letter-spacing:-.2px}
+  .sheet-p{color:var(--dim);font-size:12.5px;margin-top:4px;line-height:1.4}
+  .goal-row{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
+  .goal-row input{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:13px 14px;font:inherit;font-size:18px;font-weight:700;text-align:center}
+  .goal-unit{color:var(--dim);font-size:13px}
+  .presets{display:flex;gap:8px;flex-wrap:wrap}
+  .presets button{background:var(--card2);color:var(--dim);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600}
+  .presets button.on{background:rgba(74,222,128,.14);color:#7cf0ad;border-color:rgba(74,222,128,.35)}
+  .sheet-btns{display:flex;gap:10px;margin-top:16px}
+  .sheet-btns button{flex:1;padding:14px 16px}
+  .search{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:13px 14px;font:inherit;font-size:14px;margin-top:14px}
+  .search::placeholder{color:var(--dim2)}
+  .slist{max-height:44vh;overflow:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+  .sitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    background:none;border:0;border-bottom:1px solid rgba(255,255,255,.055);color:var(--txt);
+    text-align:left;padding:13px 4px;font-size:14px;font-weight:500;border-radius:0}
+  .sitem:active{background:rgba(255,255,255,.045)}
+  .sitem .plus{color:var(--mint);font-size:17px;line-height:1}
+  .slist .none{color:var(--dim2);font-size:12.5px;text-align:center;padding:18px 0}
 </style>
 </head>
 <body>
@@ -359,6 +392,38 @@
 </div>
 
 <div class="tiny">Saved on this phone · works offline</div>
+<div class="sheet-wrap" id="sheet-goal" hidden>
+  <div class="sheet">
+    <div class="sheet-h">Daily goal</div>
+    <div class="sheet-p">Roz kitna padhna hai? Hours me set kar - goal line par tap karke kabhi bhi badal sakta hai.</div>
+    <div class="goal-row">
+      <input id="goal-hours" type="number" min="0.25" max="16" step="0.25" inputmode="decimal">
+      <span class="goal-unit">hours / day</span>
+    </div>
+    <div class="presets" id="goal-presets">
+      <button type="button" data-h="1">1h</button><button type="button" data-h="2">2h</button>
+      <button type="button" data-h="3">3h</button><button type="button" data-h="4">4h</button>
+      <button type="button" data-h="6">6h</button><button type="button" data-h="8">8h</button>
+    </div>
+    <div class="sheet-btns">
+      <button class="ghost" type="button" id="goal-cancel">Cancel</button>
+      <button class="primary" type="button" id="goal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="sheet-subject" hidden>
+  <div class="sheet">
+    <div class="sheet-h">Add subject</div>
+    <div class="sheet-p">Search karke subject add kar - type karke naya banane ki zarurat nahi.</div>
+    <input id="sub-search" class="search" placeholder="Search subject..." autocomplete="off" spellcheck="false">
+    <div class="slist" id="sub-list"></div>
+    <div class="sheet-btns">
+      <button class="ghost" type="button" id="sub-close">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <div class="angry" id="angry">
@@ -640,7 +705,7 @@
   }
   function renderSubjects(){
     var box=document.getElementById('subjects'); box.innerHTML='';
-    if(!state.subjects.length){ box.innerHTML='<div class="empty">No subjects yet.</div>'; return; }
+    if(!state.subjects.length){ box.innerHTML='<div class="empty">No subjects yet. + Add se search karke add kar.</div>'; return; }
     state.subjects.forEach(function(s,idx){
       var mine=state.sessions.filter(function(x){ return x.date===dayKey() && x.subjectId===s.id; })
         .reduce(function(a,b){ return a+b.minutes; },0);
@@ -690,15 +755,126 @@
       box.appendChild(card);
     });
   }
+  /* ---------- goal + subject sheets ---------- */
+  var SUBJECT_LIST=[
+    "English Core","English Elective","Hindi Core","Hindi Elective",
+    "Urdu Core","Urdu Elective","Sanskrit Core","Sanskrit Elective",
+    "Punjabi","Bengali","Tamil","Telugu",
+    "Telugu Telangana","Sindhi","Marathi","Gujarati",
+    "Manipuri","Malayalam","Odia","Assamese",
+    "Kannada","Arabic","Tibetan","French",
+    "German","Russian","Persian","Nepali",
+    "Limboo","Lepcha","Bhoti","Kokborok",
+    "Bodo","Tanghkhul","Japanese","Bhutia",
+    "Spanish","Kashmiri","Mizo","History",
+    "Political Science","Geography","Economics","Psychology",
+    "Sociology","Mathematics","Applied Mathematics","Physics",
+    "Chemistry","Biology","Biotechnology","Engineering Graphics",
+    "Physical Education","Business Studies","Accountancy","Home Science",
+    "Informatics Practices","Computer Science","Entrepreneurship","Knowledge Tradition and Practices of India",
+    "Legal Studies","National Cadet Corps (NCC)","Carnatic Music Vocal","Carnatic Music (Melodic Instrumental)",
+    "Carnatic Percussion Instrumental Mridangam","Hindustani Music Vocal","Hindustani Music Melodic Instrumental","Hindustani Percussion Instrumental",
+    "Painting","Graphics","Sculpture","Applied Commercial Art",
+    "Kathak Dance","Bharatnatyam Dance","Kuchipudi Dance","Odissi Dance",
+    "Manipuri Dance","Kathakali Dance","Retail","Information Technology",
+    "Web Application","Automotive","Financial Markets Management","Tourism",
+    "Beauty and Wellness","Agriculture","Food Production","Front Office Operations",
+    "Banking","Marketing","Health Care","Insurance",
+    "Horticulture","Typography and Computer Application","Geospatial Technology","Electrical Technology",
+    "Electronic Technology","Multi-media","Taxation","Cost Accounting",
+    "Office Procedures and Practices","Shorthand (English)","Shorthand (Hindi)","Air-Conditioning and Refrigeration",
+    "Medical Diagnostics","Textile Design","Design","Salesmanship",
+    "Business Administration","Food Nutrition and Dietetics","Mass Media Studies","Library and Information Science",
+    "Fashion Studies","Yoga","Early Childhood Care and Education","Artificial Intelligence",
+    "Data Science","Physical Activity Trainer","Land Transportation Associate","Electronics and Hardware",
+    "Design Thinking and Innovation","Social Science","Science","Environmental Studies",
+    "EVS","General Knowledge","Moral Science","Value Education",
+    "Computer Applications","Civics","History and Civics","Statistics",
+    "Geology","Philosophy","Fine Arts","Music",
+    "Dance","Health Education","Nutrition","Child Development",
+    "Media Studies","Journalism","Library Science","Sports",
+    "Scout and Guide","First Aid","Woodwork","Drawing",
+    "Craft","Computer","English","Hindi",
+    "Sanskrit","Mathematics Basic","Mathematics Standard","Social Studies",
+    "General Science","Business Mathematics","Commercial Studies","Economics Applications",
+    "Commercial Applications","Home Economics","JEE Main","JEE Advanced",
+    "NEET","CUET","CLAT","NDA",
+    "UPSC","SSC","IELTS","TOEFL",
+  ];
+
+  function openSheet(id){ document.getElementById(id).hidden=false; }
+  function closeSheet(id){ document.getElementById(id).hidden=true; }
+
+  var goalInput=document.getElementById('goal-hours');
+  function markPresets(){
+    var h=parseFloat(goalInput.value)||0;
+    var btns=document.querySelectorAll('#goal-presets button');
+    for(var i=0;i<btns.length;i++){ btns[i].className=(parseFloat(btns[i].getAttribute('data-h'))===h)?'on':''; }
+  }
+  function openGoal(){
+    var h=state.goal/60;
+    goalInput.value=(Math.round(h*100)/100).toString();
+    markPresets(); openSheet('sheet-goal');
+  }
+  goalInput.addEventListener('input',markPresets);
+  var pbtns=document.querySelectorAll('#goal-presets button');
+  for(var pi=0;pi<pbtns.length;pi++){
+    pbtns[pi].onclick=function(){ goalInput.value=this.getAttribute('data-h'); markPresets(); };
+  }
+  document.getElementById('goal-save').onclick=function(){
+    var h=parseFloat(goalInput.value);
+    if(!h||h<=0){ toast('Goal set kar pehle'); return; }
+    if(h>16) h=16; if(h<0.25) h=0.25;
+    state.goal=Math.round(h*60); save(); renderAll();
+    closeSheet('sheet-goal'); toast('Goal set · '+fmtMin(state.goal));
+  };
+  document.getElementById('goal-cancel').onclick=function(){ closeSheet('sheet-goal'); };
+  document.getElementById('goal-line').onclick=openGoal;
+  document.getElementById('sheet-goal').addEventListener('click',function(e){ if(e.target===this) closeSheet('sheet-goal'); });
+
+  var subSearch=document.getElementById('sub-search');
+  var subList=document.getElementById('sub-list');
+  function hasSubject(n){
+    var t=String(n).toLowerCase();
+    return state.subjects.some(function(s){ return String(s.name).toLowerCase()===t; });
+  }
+  function addSubject(n){
+    var name=String(n).trim(); if(!name) return;
+    if(hasSubject(name)){ toast('Ye subject pehle se hai'); return; }
+    state.subjects.push({id:uid(),name:name,chapters:[]}); save(); renderAll();
+    closeSheet('sheet-subject'); toast(name+' add ho gaya');
+  }
+  function renderSubList(){
+    var q=String(subSearch.value||'').trim();
+    var ql=q.toLowerCase();
+    subList.innerHTML=''; var shown=0;
+    SUBJECT_LIST.forEach(function(n){
+      if(ql && n.toLowerCase().indexOf(ql)<0) return;
+      if(hasSubject(n)) return;
+      shown++;
+      var b=document.createElement('button'); b.type='button'; b.className='sitem';
+      b.innerHTML='<span>'+esc(n)+'</span><span class="plus">+</span>';
+      b.onclick=function(){ addSubject(n); };
+      subList.appendChild(b);
+    });
+    if(!shown){
+      if(q && !hasSubject(q)){
+        var b2=document.createElement('button'); b2.type='button'; b2.className='sitem';
+        b2.innerHTML='<span>Add "'+esc(q)+'"</span><span class="plus">+</span>';
+        b2.onclick=function(){ addSubject(q); };
+        subList.appendChild(b2);
+      } else {
+        subList.innerHTML='<div class="none">Kuch nahi mila.</div>';
+      }
+    }
+  }
+  subSearch.addEventListener('input',renderSubList);
   document.getElementById('btn-add-subject').onclick=function(){
-    var n=prompt('Subject name?'); if(!n) return;
-    state.subjects.push({id:uid(),name:n.trim(),chapters:[]}); save(); renderAll();
+    subSearch.value=''; renderSubList(); openSheet('sheet-subject');
+    setTimeout(function(){ try{ subSearch.focus(); }catch(e){} },140);
   };
-  document.getElementById('goal-line').onclick=function(){
-    var v=prompt('Daily goal in minutes?', String(state.goal));
-    if(v===null) return; var n=parseInt(v,10); if(!n||n<15) return;
-    state.goal=n; save(); renderAll();
-  };
+  document.getElementById('sub-close').onclick=function(){ closeSheet('sheet-subject'); };
+  document.getElementById('sheet-subject').addEventListener('click',function(e){ if(e.target===this) closeSheet('sheet-subject'); });
 
   /* ---------- tests ---------- */
   function renderTests(){
@@ -851,7 +1027,7 @@
   });
 
   /* ---------- update check ---------- */
-  var APP_VERSION='1.1.0';
+  var APP_VERSION='1.2.0';
   (function(){
     var bar=document.getElementById('update-bar');
     if(!bar||typeof fetch!=='function') return;

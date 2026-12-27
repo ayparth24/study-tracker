@@ -10,8 +10,8 @@ Live app: https://ayparth24.github.io/study-tracker/
 
 - **Focus timer** - a countdown timer per subject, with a live progress ring.
 - **Pomodoro mode** - 25 minutes of study, 5 minute break, repeating.
-- **Daily goal** - a target study time (default 4h) and how much of it is done.
-- **Subjects and chapters** - add subjects, add chapters under each, tick them off as you finish.
+- **Daily goal** - a study target you set yourself, in hours (tap the goal line under the timer to change it), plus how much of it you have done today.
+- **Subjects and chapters** - add subjects from a built-in, searchable subject list (no typing needed), add chapters under each, tick them off as you finish.
 - **Revisions** - chapters that are due for revision show up in a "Revision due" list; mark each revision as done.
 - **Test marks** - log marks for tests per subject and see the scores together.
 - **Activity heatmap** - a calendar heatmap of study days, plus a streak count.
@@ -40,12 +40,12 @@ All data lives in your browser's `localStorage` on the device you use. Nothing i
 
 ## Android app
 
-Installable build: **[study-tracker-1.1.0.apk](https://github.com/ayparth24/study-tracker/releases/download/v1.1.0/study-tracker-1.1.0.apk)** (release page: [v1.1.0](https://github.com/ayparth24/study-tracker/releases/tag/v1.1.0)).
+Installable build: **[study-tracker-1.2.0.apk](https://github.com/ayparth24/study-tracker/releases/download/v1.2.0/study-tracker-1.2.0.apk)** (release page: [v1.2.0](https://github.com/ayparth24/study-tracker/releases/tag/v1.2.0)).
 
 The app is this same page wrapped with Capacitor, so it runs offline and keeps your data in the app's own local storage.
 
 - **Signed with the project's permanent release key** (`studytracker`), so each new build installs straight over the previous one and keeps your data.
-- The 1.0.0 build was debug-signed, which Android treats as a different app. If you installed that one, uninstall it once before installing 1.1.0 - the two signatures cannot replace each other.
+- The 1.0.0 build was debug-signed, which Android treats as a different app. If you installed that one, uninstall it once before installing 1.2.0 - the two signatures cannot replace each other.
 - **Update check inside the app**: on launch it asks GitHub for the latest release and, if a newer version exists, shows a small banner with a download link. It stays silent when you are offline or already current, and dismissing it hides it for that version.
 - Every push to `main` rebuilds and re-signs it: `.github/workflows/android.yml` copies `index.html` to `www/`, runs `npm install`, `npx cap add android`, `./gradlew assembleRelease`, decrypts `android-keystore.p12.enc` with the `KEYSTORE_PASSWORD` repository secret, signs the APK with `apksigner`, and re-attaches it to the release. Bump `APP_VERSION`/`RELEASE_TAG` in the workflow, the `versionName` sed step, `package.json` and the `APP_VERSION` constant in `index.html` together when releasing a new version.
 
