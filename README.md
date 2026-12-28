@@ -6,6 +6,12 @@ A small offline study app in one HTML file. Open it, pick a subject, start the t
 
 Live app: https://ayparth24.github.io/study-tracker/
 
+## Screenshots
+
+| Timer and focus | Week, revision and subjects | Subjects and test marks |
+| --- | --- | --- |
+| ![Study Tracker timer](screenshot-1.png) | ![Study Tracker weekly chart](screenshot-2.png) | ![Study Tracker subjects](screenshot-3.png) |
+
 ## Features
 
 - **Stopwatch or countdown** - switch on the timer card. Stopwatch counts up; countdown counts down from a time you pick (10m, 15m, 25m, 45m, 1h or any number of minutes) and saves the session when it ends.
