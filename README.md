@@ -1,6 +1,6 @@
 # Study Tracker
 
-<img src="icon.png" width="96" height="96" alt="Study Tracker logo - a mint and cyan hourglass on a deep violet badge">
+![Study Tracker logo - a mint and cyan hourglass on a deep violet badge](android-launcher-192.png)
 
 A small offline study app in one HTML file. Open it, pick a subject, start the timer, and it keeps track of chapters, revisions, test marks and how consistent you have been. Everything is saved in your browser.
 
